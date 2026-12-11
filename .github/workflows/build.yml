@@ -1,58 +1,15 @@
 
-name: Build Fabric Client
+name: Inspect ZIP
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  inspect:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Install Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Extract ZIP
+      - name: Inspect ZIP contents
         run: |
-          mkdir extracted
-          unzip "VapeStyleFabric-1.21.11 (2).zip" -d extracted
-
-      - name: Find Gradle project
-        run: |
-          BUILD_FILE=$(find extracted -type f \( \
-            -name settings.gradle \
-            -o -name settings.gradle.kts \
-            -o -name build.gradle \
-            -o -name build.gradle.kts \
-          \) | head -n 1)
-
-          if [ -z "$BUILD_FILE" ]; then
-            echo "No Gradle project found inside ZIP"
-            find extracted -maxdepth 4 -type f
-            exit 1
-          fi
-
-          PROJECT_DIR=$(dirname "$BUILD_FILE")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Found project: $PROJECT_DIR"
-
-      - name: Build JAR
-        run: |
-          cd "$PROJECT_DIR"
-          gradle build
-
-      - name: Upload JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: Fabric-Client
-          path: extracted/**/build/libs/*.jar
-          if-no-files-found: error
+          unzip -l "VapeStyleFabric-1.21.11 (2).zip"
