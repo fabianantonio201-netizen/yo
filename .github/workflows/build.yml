@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Install Java
@@ -18,14 +18,36 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Build with Gradle
+      - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build JAR
-        run: gradle build
+      - name: Find and build project
+        run: |
+          echo "Searching for Gradle project..."
+
+          BUILD_FILE=$(find . -type f \( \
+            -name settings.gradle \
+            -o -name settings.gradle.kts \
+            -o -name build.gradle \
+            -o -name build.gradle.kts \
+          \) -not -path './.git/*' | head -n 1)
+
+          if [ -z "$BUILD_FILE" ]; then
+            echo "ERROR: No Gradle project found."
+            find . -maxdepth 4 -type f
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$BUILD_FILE")
+
+          echo "Found project: $PROJECT_DIR"
+
+          cd "$PROJECT_DIR"
+          gradle build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: Fabric-Client
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
+          if-no-files-found: error
