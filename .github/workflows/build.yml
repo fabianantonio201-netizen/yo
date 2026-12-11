@@ -1,5 +1,5 @@
 
-name: Inspect ZIP
+name: Inspect Inner ZIP
 
 on:
   workflow_dispatch:
@@ -10,6 +10,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Inspect ZIP contents
+      - name: Extract and inspect
         run: |
-          unzip -l "VapeStyleFabric-1.21.11 (2).zip"
+          mkdir extracted
+          unzip "VapeStyleFabric-1.21.11 (2).zip" -d extracted
+
+          unzip -l "extracted/VapeStyleFabric-1.21.11.zip"
